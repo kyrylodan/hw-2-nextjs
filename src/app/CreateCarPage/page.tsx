@@ -1,41 +1,43 @@
-"use client";
-import {useRouter} from "next/navigation";
-    import {useState} from "react";
+
+
 import {carsService} from "@/app/services/cars.servise";
 
+import {redirect} from "next/navigation";
+
     export default function Page() {
-        const [brand, setBrand] = useState("");
-        const [price, setPrice] = useState("");
-        const [year, setYear] = useState("");
-        const router = useRouter();
+        async function handleCreate(formData: FormData) {
+            "use server"
+            const brand = formData.get("brand") as string;
+            const price = Number(formData.get("price")) ;
+            const year = Number(formData.get("year"));
+            console.log({brand, price, year})
+            await carsService.create({ brand, price, year});
+            redirect("/cars");
+        }
 
-        const handleSubmit = async (e: React.FormEvent) => {
-            e.preventDefault();
 
 
-       await carsService.create({model: brand, price: +price, year: +year});
-            router.push("/cars");
-    };
+
     return (
         <>
         <h1>Додати авто</h1>
-        <form onSubmit={handleSubmit}>
+        <form action={handleCreate}>
             <input
                 placeholder="Модель"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
+                name="brand"
+                type="text"
                 required
                 />
             <input
                 placeholder="Ціна"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
+                name="price"
+                type="number"
                 required
             />
             <input
                 placeholder="Рік"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
+                name="year"
+                type="number"
                 required
             />
             <button type="submit">Додати</button>
